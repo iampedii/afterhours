@@ -22,10 +22,9 @@
 // something happens (a beat, the bounce letting go, a jump), and springs there over about half a
 // beat with a little overshoot. Every part uses the same spring, so a figure moves as one.
 //
-// They dance on a small stage: a slab under their feet that widens as friends join, a soft column
-// of light over the first figure that brightens on each beat, and a shadow under each one that
-// shrinks when it leaves the ground. Friends further back are a little dimmer. When the music
-// comes back after a break the first figure stands up and waves hello.
+// They stand on the skyline with only a shadow under each one, which shrinks when it leaves the
+// ground. Friends further back are a little dimmer. When the music comes back after a break the
+// first figure stands up and waves hello.
 //
 // A figure is drawn on a 16 x 10 grid of cells, the icon's own proportions: a 12 x 8 body, two
 // arms, four legs and two eyes.
@@ -39,6 +38,10 @@ export const DANCER_WIDTH = 16 * CELL + 20;      // its space, with room either 
 const FRIENDS = [{ cell: 2, color: "#e39373" }, { cell: 2, color: "#c5633f" }, { cell: 2, color: "#eaab8f" }];
 const FRIEND_GAP = 42;      // px from one friend's centre to the next
 const DOT_SMOKE = 2.5;      // px: a puff of smoke
+// The buttons right of the dancer (+ Files Changes and the window buttons) take about 200 px in a
+// 1280 px window and scale with it. In a narrow or zoomed bar, where the tabs reach far right, the
+// scenery keeps this share of the bar in front of the buttons so the figures still fit.
+const RESERVE = 0.2;
 // The drive at which each friend joins. One leaves when drive falls a tenth below its mark.
 const JOINS = [0.35, 0.5, 0.65];
 
@@ -206,6 +209,10 @@ function figure(eq, who, pose, hops, barH, canvas) {
   ];
 }
 
+// The least room the bar leaves between the last tab and the buttons, as a share of itself: the
+// scenery (the dancer, its friends, the skyline that ends at the dancer's centre) fits in it.
+export function reserve(barW) { return Math.max(250, barW * RESERVE); }
+
 // `right` is the x the first figure's space ends at, `left` the x nothing may be drawn before
 // (the tabs' edge), and `canvas` the bar's own color (the eyes).
 export function dancers(eq, right, left, barH, canvas) {
@@ -226,23 +233,6 @@ export function dancers(eq, right, left, barH, canvas) {
     const x = right - DANCER_WIDTH - 22 - k * FRIEND_GAP;
     all.push({ id: `friend-${k}`, x, ...f, dim: 0.95 - 0.07 * k, out: eq.live && k < friends && x - 8 * f.cell - 6 > left });
   });
-  // The stage. The slab runs from the furthest friend out to the first figure; the light is a
-  // soft column over the first figure, brighter for the first third of each beat.
-  const lead = all[0], floor = barH - BASE, on = lead.out ? 1 : 0;
-  const far = all.filter((who) => who.out).reduce((x, who) => Math.min(x, who.x - 8 * who.cell - 6), lead.x), end = right - 4;
-  const grow = { response: 420, damping: 0.85 }, fade = { duration: 260, easing: "ease-out" };
-  const beat = Math.min(800, Math.max(320, eq.beatMs)), landed = eq.live && Date.now() - eq.lastStep < beat * 0.3;
-  const stage = [
-    div().id("dancer-stage").absolute().left(far).top(floor).w(end - far).h(BASE - 2).bg("#d2704a").opacity(0.16 * on)
-      .spring("left", grow).spring("width", grow).transition("opacity", fade),
-    div().id("dancer-stage-lip").absolute().left(far).top(floor).w(end - far).h(1).bg("#f5e0d7").opacity(0.45 * on)
-      .spring("left", grow).spring("width", grow).transition("opacity", fade),
-    div().id("dancer-pool").absolute().left(lead.x - 22).top(floor).w(44).h(2).bg("#ffd9c2").opacity(eq.live && lead.out ? (landed ? 0.95 : 0.4) : 0)
-      .transition("opacity", { duration: landed ? 60 : 320, easing: "ease-out" }),
-    // The light: columns of warm light one inside the next, so it is brightest down the middle
-    // and soft at the sides.
-    ...[56, 44, 32, 20].map((wide, i) => div().id(`dancer-light-${i}`).absolute().left(lead.x - wide / 2).top(0).w(wide).h(floor).bg("#ffd2b8")
-      .opacity(eq.live && lead.out ? (landed ? 0.055 : 0.025) : 0).transition("opacity", { duration: landed ? 60 : 320, easing: "ease-out" })),
-  ];
-  return stage.concat(all.flatMap((who, k) => figure(eq, who, k === 0 && resting ? resting : poseFor(k), hops, barH, canvas)));
+  // Nothing under their feet: they stand on the skyline itself, each with only its shadow.
+  return all.flatMap((who, k) => figure(eq, who, k === 0 && resting ? resting : poseFor(k), hops, barH, canvas));
 }
