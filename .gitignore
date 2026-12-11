@@ -1,6 +1,7 @@
 mods/*/gpui-kit.d.ts
 mods/*/jsconfig.json
 tools/afterhours-eq/afterhours-eq
+tools/afterhours-eq/afterhours-eq.exe
 sample/*/
 .DS_Store
 !sample/frames/
