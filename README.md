@@ -1,58 +1,61 @@
 # Afterhours for Herdr
 
-A dark, quiet [Herdr](https://herdr.dev) layout whose tab bar listens to your music. A dot-matrix skyline behind the tabs moves with whatever the Mac is playing, particles hop along it in time with the beat, and a small pixel figure dances at the right end of the bar. When the song builds, its friends join in. When you pause the music, it sits down and smokes a cigarette.
+[![Afterhours wallpaper with a coding hyena over Sydney Harbour, the folder sidebar, split terminals and Git changes](preview.png)](wallpaper.png)
 
-![Afterhours](wallpaper.png)
+Play a track and the tab bar in [Herdr](https://herdr.dev) comes alive. A spotted hyena writes code at a lamplit desk while the landscape changes with the music. The artwork stays between your tabs and the window controls.
 
-![Afterhours, moving](preview.gif)
+[Download the 4K wallpaper](wallpaper.png) · [See the workspace](screenshots/workspace.png) · [Try the folder sidebar](#smart-folders)
 
-## The bar
+## Four scenes, one track
 
-![The equaliser and the dancers](screenshots/dance.gif)
+![Sahara, Sydney, Melbourne and Tehran with stereo levels, reflections and a coding hyena](preview.gif)
 
-- **Skyline.** Bass in the centre, treble falling away to both sides; the left half is the left channel and the right half the right. Deep, medium and pale terracotta, running hotter as the music's drive rises. A dim reflection sits under it, and a bass hit sends a pale line sweeping from the centre to both ends.
-- **Particles.** Bass, mid-range and treble hits each throw particles in their own shade. Their arcs peak on the row of the note that is playing, so the tops trace the tune, and every landing falls on the beat. Each leaves a short trail.
-- **Dancer.** 21 moves, picked by how driven the music is (a sway for a calm passage, jumping jacks for a chorus), one move per eight beats. Up to three friends join as the drive rises and leave when it falls. They dance on the skyline with a shadow under each one that shrinks when it leaves the ground.
-- **Break.** 2.5 seconds after the sound stops the figure sits down with a cigarette, takes a drag every 6 seconds and breathes out three puffs. After 45 seconds it dozes off until the music comes back.
+The tour opens in the **Sahara**. Every 32 beats, recent accents help choose the next stop. Bass favours **Sydney**, where a ferry crosses the harbour. Midrange favours **Melbourne**, where a tram passes Flinders Street in the rain. Treble favours **Tehran**, where headlights pass under the Alborz mountains. You see all three cities before returning to the desert. When the beat is hard to pin down, the next strong accent after a longer pause can trigger a change.
 
-![The break](screenshots/smoke.gif)
+The left and right channels drive separate halves of the spectrum. Bass ripples through the reflections and high notes light the shore. The hyena types little bursts of illustrated code. Its screen never reads your terminal.
 
-With no helper built, or on Linux, the bar shows a dim dotted baseline and everything else works.
+Pause for a couple of seconds and a moonlit cabin appears. Without the audio helper you get the same quiet view.
 
-## The rest
+![The moonlit lake and the hyena at its desk](screenshots/lake.png)
 
-![The workspace](screenshots/workspace.png)
+## Your workspace
 
-- **Sidebar.** Spaces with a tinted letter tile, the logos of the agents running in them, and their tabs nested under a guide line. Below, agents grouped by state: Needs you, Working (a pulsing 3×3 dot matrix), Done, Idle. Dragged under 160 px it becomes an icon rail with hover cards.
-- **Tabs.** The open tab's surface flows into the pane below it and glides to whichever tab you pick.
-- **Panes.** Rounded cards with a header: the program, its folder, a "Needs you" or "Done" badge, and split, zoom and close buttons on hover.
-- **Side panel.** Files as a tree after BeUI's file tree (36 px rows, a pill that glides under the pointer, folders that spring open with a guide line, icons tinted by file type), and Herdr's Changes. Remembered per space.
-- **Toast.** A rounded card that springs up from the bottom right.
-- **Themes.** `afterhours-dark` and `afterhours-light`, following the system. The accent is terracotta `#d2704a`.
+![Dark theme with project folders, agent activity, split panes and Changes](screenshots/workspace.png)
 
-The interface follows the look of [BeUI](https://beui.dev)'s components (sidebar, morphing tabs, file tree, badges, toast, loaders), rebuilt with Herdr's own drawing kit.
+- **Spaces and agents** share the sidebar. See who needs you, who's working and what's finished. Pin an agent, group by space or collapse the sidebar into a compact rail.
+- **Tabs and panes** keep the active tab attached to its terminal. Scroll to change tabs, split horizontally or vertically, and zoom an individual pane.
+- **Files and Changes** put a file tree, previews, Git status and diffs alongside your work. Each space remembers its open panel.
+- **Worktrees and machines** keep related branches together. The status bar shows the machine, branch and number of agents. A toast lets you jump to an agent that needs attention.
+- **Light and dark themes** follow the system. Both use Geist and Geist Mono, a terracotta accent and controls inspired by [BeUI](https://beui.dev), drawn with Herdr's native toolkit.
+
+<details>
+<summary>See the light theme and Files panel</summary>
+
+![Afterhours in light mode, with the file tree and Git markers](screenshots/files-light.png)
+
+</details>
 
 ## Install
 
-Ask your agent in Herdr:
+Ask your agent in Herdr to install the layout.
 
 > Add the layout at github.com/iampedii/afterhours
 
-or do it by hand:
+For a manual install, start in the project folder.
 
-1. Copy `layouts/afterhours.json` to `~/.config/herdr-app/layouts/`, both files in `themes/` to `~/.config/herdr-app/themes/`, and every folder in `mods/` to `~/.config/herdr-app/mods/`.
-   On Windows, run this from the project folder in PowerShell to copy them:
+1. Copy `layouts/afterhours.json` to `~/.config/herdr-app/layouts/`, both files in `themes/` to `~/.config/herdr-app/themes/`, and the eight `mods/afterhours-*` folders to `~/.config/herdr-app/mods/`.
+   On Windows, copy the files with PowerShell.
 
    ```powershell
    $herdrHome = Join-Path $HOME ".config\herdr-app"
    New-Item -ItemType Directory -Force -Path "$herdrHome\layouts", "$herdrHome\themes", "$herdrHome\mods" | Out-Null
    Copy-Item .\layouts\afterhours.json "$herdrHome\layouts\" -Force
    Copy-Item .\themes\*.json "$herdrHome\themes\" -Force
-   Copy-Item .\mods\* "$herdrHome\mods\" -Recurse -Force
+   Copy-Item .\mods\afterhours-* "$herdrHome\mods\" -Recurse -Force
    ```
-2. To make the bar react to system audio:
+2. Build the optional audio helper for your platform.
 
-   - **Windows 10/11:** with the .NET Framework C# compiler installed, run this from the project folder in PowerShell to build the WASAPI loopback helper into Herdr's tools folder:
+   - **Windows 10/11** requires the .NET Framework C# compiler. Run the build script in PowerShell from the project folder.
 
      ```powershell
      $herdrHome = Join-Path $HOME ".config\herdr-app"
@@ -60,7 +63,7 @@ or do it by hand:
      ```
 
      The helper reads the default output device. Windows does not show a recording-permission prompt.
-   - **macOS 13 or later** (with the Xcode command line tools), build the ScreenCaptureKit helper:
+   - On **macOS 13 or later**, use the Xcode command line tools to build the ScreenCaptureKit helper.
 
      ```sh
      mkdir -p ~/.config/herdr-app/tools/afterhours-eq
@@ -68,21 +71,31 @@ or do it by hand:
      ```
 
    The tab bar starts the helper by itself. On macOS, allow the one-time "Screen & System Audio Recording" prompt. On Windows, play audio through the default output device.
-3. Switch with `cmd-shift-l`, or run `herdr-app do layout.switch --name afterhours`.
+3. Use the layout switcher or run `herdr-app do layout.switch --name afterhours`.
 
-Built and checked on Herdr 0.1.16, macOS and Herdr 0.1.18, Windows. Fonts (Geist, Geist Mono) ship with Herdr.
+## Smart folders
+
+The cover shows the optional **Afterhours Folders** layout. It adds coloured folders, custom icons, drag and drop, path rules and a machine filter. Create spaces inside a folder or let the most specific matching path file them automatically. Manual placement wins. Quiet spaces can fade after a day.
+
+1. Install the base files above. Copy `layouts/afterhours-folders.json` into Herdr's `layouts/` directory and `mods/space-folders` into its `mods/` directory. If you already use Space Folders, preserve your existing copy and review the changes before installing this variant.
+2. Merge just the `layout:afterhours-folders` section from [keys.json](keys.json) into Herdr's `keys.json`. Preserve your existing bindings. The included shortcuts follow the visible list and skip closed folders.
+3. Run `herdr-app do layout.switch --name afterhours-folders`. Use the folder button above Spaces to make your first folder. Right-click it to edit its colour, icon and rules.
+
+Switch back with `herdr-app do layout.switch --name afterhours`. The folder variant uses `sh` on each machine that stores folders. The standard layout works without this extra dependency.
 
 ## What it does on your machine
 
 - `afterhours-tabs` starts `tools/afterhours-eq/afterhours-eq` on macOS or `afterhours-eq.exe` on Windows if you built the helper, and checks every 30 seconds that it is still running. The macOS helper taps system audio through ScreenCaptureKit; the Windows helper uses WASAPI loopback on the default output device. Both analyse each buffer into 32 frequency bands per channel and drop it: no audio is recorded or stored. They write one line of numbers to the levels file about 20 times a second while something plays, and quit when Herdr is gone. The levels sit beside the Windows helper (`afterhours-eq.levels`) and in `/tmp` on macOS.
 - `afterhours-spaces` runs `git` (read-only) in your space folders and `hc machine ls`.
 - `afterhours-files` lists the focused pane's folder with `sh` (PowerShell on Windows), runs `git status` there (read-only) and reads the file you open for its preview.
-- Nothing reaches the network.
+- The optional sidebar uses `hc` for machine and agent operations, reads Git metadata and stores folder assignments in `~/.config/herdr-space-folders.json` on each machine. For image icons, it can read local files or fetch website icons and URLs with `curl`. It caches them in Herdr's `data/space-folders/icons/`. For conversion and colour extraction it uses ImageMagick or Swift on macOS.
 
-## The preview
+## Artwork and previews
 
-`wallpaper.png` (3840 × 2160) and `preview.png` are one shot of the layout at work. `sample/make.sh` (macOS/Linux) or `sample/make.ps1` (Windows) builds the three small projects in the other pictures, and `sample/poster.py` builds the earlier poster from the two window shots in `sample/frames/`. The recordings are frames from `herdr-app shot`, taken in a second Herdr window with its own home and core session, with real music playing; the break was recorded by feeding the bar silence.
+The PNGs ship with the layout. To rebuild them offline with a recent Node.js release with `zlib.crc32`, run `node mods/afterhours-tabs/nocturne/draw.mjs`. Herdr loads the finished sprites directly.
+
+The gallery [cover](preview.png), [wallpaper](wallpaper.png) and [social preview](social.png) share a [poster template](sample/poster.html). Render it at 1600 × 1000, 3840 × 2160 or 1280 × 640 respectively. The large illustration is cover art. The window shots use an isolated Herdr session with sample projects, simulated agent activity and a sample spectrum. The animated strip shows all four landscapes together so you can compare them.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Afterhours is [MIT licensed](LICENSE). The optional sidebar adapts [Space Folders by Jankees van Woezik](https://github.com/jankeesvw/herdr-space-folders/tree/ef14c7425c69588d2db5f2622feadfca287df9d8) with Afterhours styling, navigation and a macOS image helper. Its [MIT license](mods/space-folders/LICENSE) and the [Apache 2.0 license for Herdr's original sidebar](mods/space-folders/LICENSE-APACHE) are included.

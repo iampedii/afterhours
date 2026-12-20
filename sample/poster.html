@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afterhours for Herdr</title>
+<style>
+  * { box-sizing: border-box }
+  body {
+    margin: 0;
+    color: #fff5df;
+    background: #061524;
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    overflow: hidden;
+  }
+  main {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(ellipse at 90% 35%, #204058, transparent 55%),
+                linear-gradient(152deg, #071d2f 5%, #051522 68%, #040e19);
+    isolation: isolate;
+  }
+  .land { position: absolute; width: 100%; z-index: -2; display: block }
+  main::before {
+    content: "";
+    position: absolute;
+    inset: 30vw 0 0;
+    z-index: -1;
+    background: linear-gradient(transparent, #071827 3.4vw, transparent);
+  }
+  header { position: absolute; top: 1.66vw; left: 4.08vw }
+  h1 {
+    display: flex;
+    align-items: baseline;
+    margin: 0 0 0 -.46vw;
+    font-weight: 700;
+    font-size: 11.22vw;
+    line-height: .99;
+    letter-spacing: -.045em;
+  }
+  h1::after {
+    content: "";
+    margin-left: .063em;
+    width: .137em;
+    height: .137em;
+    border-radius: 50%;
+    background: #ff633e;
+  }
+  p {
+    display: flex;
+    align-items: center;
+    gap: .91vw;
+    font-size: 2.36vw;
+    line-height: 1.25;
+    font-weight: 500;
+    letter-spacing: -.022em;
+    margin: .08vw 0 0;
+    color: #dbf4f5;
+  }
+  p svg { width: 3.88vw; height: 2.27vw; fill: #55e6e1 }
+  .screen {
+    position: absolute;
+    width: 65.8vw;
+    right: 3.65vw;
+    bottom: 1.9vw;
+    border-radius: 1.1vw;
+    box-shadow: 0 0 0 .11vw #d2edfb4a, 0 .6vw 2vw #0009;
+  }
+  ul {
+    position: absolute;
+    list-style: none;
+    inset: 34.2vw auto 2.4vw 4.25vw;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: space-between;
+    flex-direction: column;
+    color: #f2f5f8;
+    font-weight: 500;
+    font-size: 2.32vw;
+    letter-spacing: -.022em;
+  }
+  li { display: flex; align-items: center; gap: 1.32vw; white-space: nowrap }
+  li svg {
+    width: 2.48vw; height: 2.48vw;
+    fill: none; stroke: #fba967; stroke-width: 1.85;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  @media (min-aspect-ratio: 17/10) {
+    .screen { width: 59.3vw; bottom: 1.18vw; right: 4.2vw }
+    ul { inset: 33vw auto 2.1vw 5vw; font-size: 2.06vw }
+    li svg { width: 2.25vw; height: 2.25vw }
+  }
+  @media (min-aspect-ratio: 19/10) {
+    .screen { width: 44.5vw; bottom: 1.8vw; right: 3.2vw }
+    ul {
+      inset: 34.8vw auto 2.5vw 4.2vw;
+      display: grid;
+      grid-template-rows: repeat(3, 1fr);
+      grid-auto-flow: column;
+      gap: .45vw 3.1vw;
+    }
+    li { gap: .9vw }
+  }
+</style>
+<main>
+  <img class="land" src="frames/harbour.png" alt="A spotted hyena wearing headphones codes in front of a sunset over Sydney Harbour">
+  <header>
+    <h1>Afterhours</h1>
+    <p>
+      <svg viewBox="0 0 60 36" aria-hidden="true">
+        <path d="M0 14h4v8H0zM8 8h4v20H8zM16 0h4v36h-4zM24 11h4v14h-4zM32 5h4v26h-4zM40 10h4v16h-4zM48 2h4v32h-4zM56 14h4v8h-4z"/>
+      </svg>
+      Your music, live in Herdr.
+    </p>
+  </header>
+  <img class="screen" src="../screenshots/workspace.png" alt="Afterhours in Herdr with folders, working agents, two terminals and a Git diff">
+  <ul>
+    <li><svg viewBox="0 0 24 24"><path d="M2 10v4m4-9v14m4-17v20m4-14v8m4-12v16m4-11v6"/></svg>4 reactive scenes</li>
+    <li><svg viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm1-8h16"/></svg>Smart folders</li>
+    <li><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20a7 6 0 0 1 14 0m0-16a4 4 0 0 1 0 8m2 3c2 1 3 2 3 5"/></svg>Agent activity</li>
+    <li><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M12 4v16"/></svg>Split panes</li>
+    <li><svg viewBox="0 0 24 24"><path d="M6 3v12m0 0c0-5 12-2 12-7"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="5" r="3"/></svg>Files &amp; Git</li>
+    <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="#fba967"/></svg>Light &amp; dark</li>
+  </ul>
+</main>
+</html>

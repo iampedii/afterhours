@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the sample projects the preview was recorded in: nightshift-api (a tiny playlist service
+# Builds three optional demo projects: nightshift-api (a tiny playlist service
 # with uncommitted changes), record-store and synth-lab (one file each).
 # Run from anywhere; it writes beside itself and replaces what is there.
 set -e

@@ -1,4 +1,4 @@
-# Builds the sample projects shown in the screenshots. Run from any directory;
+# Builds three optional demo projects. Run from any directory;
 # it writes beside this script and replaces the three generated sample folders.
 $ErrorActionPreference = "Stop"
 

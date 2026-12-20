@@ -1,6 +1,7 @@
 import { View, div, svg, image } from "gpui-kit";
 import { Equaliser } from "./eq.js";
-import { dancers, restKey, DANCER_WIDTH, reserve } from "./dancer.js";
+import { harbor, deskRoom } from "./harbor.js";
+import { hyena, deskWidth, LAPTOP } from "./hyena.js";
 import { h_flex, ScrollHandle } from "gpui-base";
 import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings } from "herdr";
 
@@ -34,16 +35,9 @@ export default class Tabs extends View {
   init(_props, cx) {
     this.eq = new Equaliser();   // the bar's backdrop: moves with system audio (eq.js)
     this.eq.start(cx);
-    // With no music nothing else redraws the bar: the dancer's break (dancer.js) asks for a redraw
-    // only when something in it changes, and not at all once it has dozed off.
-    this.resting = "";
-    cx.timer.every(100, (cx) => {
-      const key = restKey(this.eq);
-      if (key !== this.resting) { this.resting = key; cx.notify(); }
-    });
+    this.controlsW = 240;
     this.barW = 0;
     this.barH = 0;
-    this.buttonsW = 0;
     this.pressed = null;
     this.widths = {};
     this.scroll = ScrollHandle.new();
@@ -126,7 +120,8 @@ export default class Tabs extends View {
       return h_flex().id(`tab-${c.id}`).h(36).px(14).gap(8).rounded(12).items_center().flex_none().text_size(13.5).font_weight(500)
         // Widths place the gliding pill; a rename or status dot on this or an earlier tab can push the active one out.
         .on_size_change((size, cx) => {
-          if (this.widths[c.id] !== size.width) { this.widths[c.id] = size.width; cx.notify(); }
+          const width = size.width / settings().zoom;
+          if (this.widths[c.id] !== width) { this.widths[c.id] = width; cx.notify(); }
           if (i <= active) this.scroll.scroll_to_item(active);
         })
         .text_color(c.active ? t.foreground : t.muted)
@@ -167,37 +162,29 @@ export default class Tabs extends View {
     for (let j = 0; j < active; j++) { const wj = this.widths[shown[j].id]; if (!wj) known = false; pillX += (wj ?? 0) + GAP; }
     const pillW = known ? this.widths[shown[active].id] : 0;
     const tabsEnd = IN + shown.reduce((sum, tab) => sum + (this.widths[tab.id] ?? 0) + GAP, 0);
-    const surface = t.background;
-    // Where the scenery — the equaliser and the dancers — ends: the left edge of the buttons. The row
-    // is a known sum — the bar's padding, the traffic lights on macOS, the tabs, their gaps, then the
-    // buttons — and the buttons are measured once per draw (their width changes when a window button
-    // comes or goes). Everything from the + on is the buttons' row, so `buttonsW` is its width and
-    // with the last gap, 6 px, it gives their left edge. The scenery stops 11 px short of it, so a
-    // figure never shares a label's row; in a bar narrow enough for the tabs to reach there, the
-    // scenery stops at the tabs instead and is simply not drawn, as it was.
-    const buttonsRoom = (this.buttonsW ?? 0) + 6 + 11;
-    const endsAt = this.barW - lightsPadding - 10 - buttonsRoom;      // the right edge of the tabs
-    const right = Math.round(Math.min(endsAt, this.barW - reserve(this.barW)));
+    // Reserve the real width of the trailing controls, including optional panels.
+    const right = Math.floor(this.barW - this.controlsW - 24);
+    const ready = shown.every(tab => this.widths[tab.id] > 0);
+    const room = ready ? right - lightsPadding - tabsEnd - 24 : 0;
+    const desk = deskWidth(deskRoom(room, LAPTOP), this.barH);
+    const left = Math.ceil(lightsPadding + tabsEnd + 16);
+    const surface = t.background, dark = settings().dark, now = Date.now();
     // A concave corner where the surface meets the pane: a square of surface with a rail-colored circle
     // over its outer corner, so the edge curves out like morphing-tabs' liquid path.
     const curve = (side) => div().absolute().bottom(0).size(R).overflow_hidden()
       .when(side === "left", el => el.left(-R)).when(side === "right", el => el.right(-R))
       // Only the corner itself is painted: a thick surface-colored ring whose hole is the curve.
-      // Nothing bar-colored is drawn, so the equaliser's dots show right up to the tab's edge.
       .child(div().absolute().size(2 * (R + RING)).rounded(R + RING).border(RING).border_color(surface)
         .top(-R - RING).when(side === "left", el => el.left(-R - RING)).when(side === "right", el => el.left(-RING)));
     return h_flex().size_full().min_w(0).px(10).pl(lightsPadding).gap(6).items_center().relative()
       .on_size_change((size, cx) => {
-        if (Math.abs(size.width - this.barW) > 1 || Math.abs(size.height - this.barH) > 1) { this.barW = size.width; this.barH = size.height; cx.notify(); }
+        const zoom = settings().zoom, width = size.width/zoom, height = size.height/zoom;
+        if (Math.abs(width - this.barW) > 1 || Math.abs(height - this.barH) > 1) {
+          this.barW = width; this.barH = height; cx.notify();
+        }
       })
-      // The equaliser spans the whole bar behind the tabs, up to the dancer, who stands just left of
-      // the buttons on the right. Its friends stand over the skyline's faint right end. None is drawn
-      // where the tabs reach, and none under the buttons: the scenery layer ends where they begin, so
-      // a narrow or zoomed bar never puts a figure across a label.
-      .child(div().absolute().left(0).top(0).bottom(0).right(buttonsRoom).overflow_hidden()
-        .children(this.eq.render(lightsPadding + 8, right - DANCER_WIDTH, this.barH, t.canvas, lightsPadding + tabsEnd)))
-      .child(div().absolute().left(0).top(0).bottom(0).right(buttonsRoom).overflow_hidden()
-        .children(this.barH > 0 ? dancers(this.eq, right, lightsPadding + tabsEnd + 40, this.barH, t.canvas) : []))
+      .children(ready ? harbor(this.eq, left, right - desk - 6, this.barH, dark, t.canvas, now) : [])
+      .children(hyena(this.eq, right, desk, this.barH, now))
       .on_mouse_up("left", () => { this.pressed = null; })
       .on_scroll_wheel(e => this.wheel(e))
       .child(h_flex().flex_1().min_w(0).h_full().items_end().ml(-2)
@@ -210,10 +197,10 @@ export default class Tabs extends View {
             .spring("left", { response: 340, damping: 0.8 }).spring("width", { response: 340, damping: 0.8 })
             .child(curve("left")).child(curve("right")))
           .children(shown.map(item))))
-      // The buttons, from the + on: one row, measured so the scenery knows where they begin.
-      .child(h_flex().id("bar-buttons").flex_none().h_full().gap(6).items_center()
+      .child(h_flex().flex_none().items_center().gap(6)
         .on_size_change((size, cx) => {
-          if (Math.abs(size.width - this.buttonsW) > 1) { this.buttonsW = size.width; cx.notify(); }
+          const width = size.width / settings().zoom;
+          if (Math.abs(width - this.controlsW) > 1) { this.controlsW = width; cx.notify(); }
         })
         .child(button("tab-new", "+", () => openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 })))
         .when(enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))
